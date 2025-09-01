@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculadoraJuros - Simuladores Financeiros</title>
+    <meta name="description" content="Calculadoras financeiras gratuitas para juros compostos, financiamentos e investimentos com gráficos detalhados">
+    <meta name="keywords" content="calculadora juros, financiamento, investimento, calculadora financeira, juros compostos">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #48c774;
+            --btcdana: #f7931a;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --donation: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            color: var(--secondary);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .calculator:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .calculator h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.3s, transform 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result h3 {
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            background: #f8f9fa;
+            padding: 15px;
+        }
+        
+        .detailed-report {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+        
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        
+        .report-table th, .report-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .report-table th {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .report-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .donation-banner {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 40px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .donation-banner h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        
+        .donation-banner p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .donation-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .donation-btn {
+            background: white;
+            color: var(--donation);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .donation-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            background: #f5f5f5;
+        }
+        
+        .donation-btn.highlight {
+            background: #f1c40f;
+            color: #333;
+        }
+        
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .benefit {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .benefit i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .security-note {
+            font-size: 0.9rem;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+        
+        .testimonials {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+        
+        .testimonials h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 25px;
+        }
+        
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .testimonial {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .testimonial p {
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        
+        .testimonial .author {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .partnership {
+            background: linear-gradient(135deg, #f7931a 0%, #e57e0f 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 40px 0;
+            text-align: center;
+        }
+        
+        .partnership h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        
+        .partnership p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .payment-btn {
+            display: inline-block;
+            background: white;
+            color: var(--btcdana);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 1.2rem;
+            margin: 10px 5px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .payment-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            color: #e57e0f;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 30px;
+        }
+        
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .benefits {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .donation-banner h2 {
+                font-size: 1.5rem;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            .report-table {
+                font-size: 0.8rem;
+            }
+            
+            .report-table th, .report-table td {
+                padding: 8px 5px;
+            }
+            
+            .donation-options {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .donation-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+        
+        .thank-you-message {
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .feature-tag {
+            background: var(--accent);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CalculadoraJuros <span class="feature-tag">GRATUITO</span></h1>
+            <p class="tagline">Simuladores financeiros precisos com gráficos detalhados</p>
+        </header>
+        
+        <div class="calculator-grid">
+            <div class="calculator">
+                <h2>Juros Compostos</h2>
+                <div class="form-group">
+                    <label for="principal">Valor Inicial (R$):</label>
+                    <input type="number" id="principal" placeholder="Ex: 1000">
+                </div>
+                <div class="form-group">
+                    <label for="rate">Taxa de Juros (% ao mês):</label>
+                    <input type="number" id="rate" placeholder="Ex: 1.5" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="time">Tempo (meses):</label>
+                    <input type="number" id="time" placeholder="Ex: 12">
+                </div>
+                <button onclick="calculateCompoundInterest()">Calcular</button>
+                <div class="result" id="compoundResult">
+                    <h3>Resultado:</h3>
+                    <p id="compoundValue"></p>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="compoundChart"></canvas>
+                </div>
+                
+                <div class="detailed-report">
+                    <h3>Detalhamento Mês a Mês</h3>
+                    <div class="report-table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Mês</th>
+                                    <th>Valor Inicial</th>
+                                    <th>Juros</th>
+                                    <th>Valor Final</th>
+                                </tr>
+                            </thead>
+                            <tbody id="compoundTableBody">
+                                <!-- Conteúdo gerado por JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="calculator">
+                <h2>Financiamento Veicular</h2>
+                <div class="form-group">
+                    <label for="carPrice">Valor do Veículo (R$):</label>
+                    <input type="number" id="carPrice" placeholder="Ex: 40000">
+                </div>
+                <div class="form-group">
+                    <label for="downPayment">Entrada (R$):</label>
+                    <input type="number" id="downPayment" placeholder="Ex: 10000">
+                </div>
+                <div class="form-group">
+                    <label for="installments">Parcelas:</label>
+                    <input type="number" id="installments" placeholder="Ex: 48">
+                </div>
+                <div class="form-group">
+                    <label for="carInterest">Taxa de Juros (% ao mês):</label>
+                    <input type="number" id="carInterest" placeholder="Ex: 1.2" step="0.1">
+                </div>
+                <button onclick="calculateCarLoan()">Calcular</button>
+                <div class="result" id="carResult">
+                    <h3>Resultado:</h3>
+                    <p id="carPayment"></p>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="carLoanChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="calculator">
+                <h2>Investimento Mensal</h2>
+                <div class="form-group">
+                    <label for="monthlyInvestment">Valor Mensal (R$):</label>
+                    <input type="number" id="monthlyInvestment" placeholder="Ex: 300">
+                </div>
+                <div class="form-group">
+                    <label for="investmentRate">Taxa de Retorno (% ao ano):</label>
+                    <input type="number" id="investmentRate" placeholder="Ex: 10" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="investmentTime">Tempo (anos):</label>
+                    <input type="number" id="investmentTime" placeholder="Ex: 20">
+                </div>
+                <button onclick="calculateInvestment()">Calcular</button>
+                <div class="result" id="investmentResult">
+                    <h3>Resultado:</h3>
+                    <p id="investmentValue"></p>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="investmentChart"></canvas>
+                </div>
+                
+                <div class="detailed-report">
+                    <h3>Evolução do Investimento</h3>
+                    <div class="report-table-container">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Ano</th>
+                                    <th>Total Investido</th>
+                                    <th>Juros Acumulados</th>
+                                    <th>Valor Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="investmentTableBody">
+                                <!-- Conteúdo gerado por JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="donation-banner">
+            <h2>❤️ Apoie este projeto</h2>
+            <p>Este site é gratuito e sem anúncios. Sua doação ajuda a mantê-lo assim e a desenvolver novas funcionalidades!</p>
+            
+            <div class="donation-options">
+                <a href="https://pag.ae/7_-Fq3inL" target="_blank" class="donation-btn">R$ 5</a>
+                <a href="https://pag.ae/7_K5Hsyga" target="_blank" class="donation-btn highlight">R$ 10</a>
+                <a href="https://pag.ae/7_-FneL9v" target="_blank" class="donation-btn">R$ 25</a>
+                <a href="https://pag.ae/7_-FnDMS3" target="_blank" class="donation-btn">R$ 50</a>
+                <button class="donation-btn" onclick="showDonationMessage('outro')">Outro valor</button>
+            </div>
+            
+            <div class="thank-you-message" id="thankYouMessage">
+                <h3>Obrigado pela sua doação!</h3>
+                <p>Seu apoio é muito importante para nós. Continue usando nossa calculadora gratuitamente!</p>
+            </div>
+            
+            <p class="security-note">Doação 100% segura • Não armazenamos dados financeiros</p>
+        </div>
+
+        <div class="partnership">
+            <h2>💰 Oportunidade Exclusiva em Bitcoin!</h2>
+            <p>Conhece a BTCDana - Uma das corretoras de criptomoedas que mais cresce no mercado. 
+            Cadastre-se gratuitamente e comece a investir em Bitcoin com taxas competitivas e segurança de alto nível.</p>
+            
+            <a href="https://reg.btcdana.org/fx/pt/btcDana/invite_friends_draw/register?id=VipFull" class="payment-btn" target="_blank">
+                🚀 Abrir Conta na BTCDana Grátis
+            </a>
+            
+            <p class="security-note">Cadastro gratuito • Plataforma segura • Suporte 24/7</p>
+        </div>
+        
+        <div class="testimonials">
+            <h2>O que nossos usuários dizem</h2>
+            <div class="testimonial-grid">
+                <div class="testimonial">
+                    <p>"As calculadoras são incríveis! Os gráficos me ajudaram a entender visualmente meus investimentos."</p>
+                    <div class="author">- Carlos Silva, São Paulo</div>
+                </div>
+                <div class="testimonial">
+                    <p>"Simplesmente perfeito para planejar minha aposentadoria. E ainda é gratuito!"</p>
+                    <div class="author">- Maria Santos, Rio de Janeiro</div>
+                </div>
+                <div class="testimonial">
+                    <p>"Finalmente entendi juros compostos com os gráficos e tabelas detalhadas. Recomendo!"</p>
+                    <div class="author">- João Oliveira, Brasília</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>CalculadoraJuros © 2024 - Todos os direitos reservados</p>
+            <p>Este site é apenas para fins informativos e não oferece aconselhamento financeiro</p>
+            <p><a href="#">Política de Privacidade</a> | <a href="#">Termos de Uso</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Variáveis para armazenar os gráficos
+        let compoundChartInstance = null;
+        let carLoanChartInstance = null;
+        let investmentChartInstance = null;
+        
+        // Função para calcular juros compostos
+        function calculateCompoundInterest() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const rate = parseFloat(document.getElementById('rate').value) / 100;
+            const time = parseInt(document.getElementById('time').value);
+            
+            if (isNaN(principal) || isNaN(rate) || isNaN(time)) {
+                alert("Por favor, preencha todos os campos corretamente.");
+                return;
+            }
+            
+            const amount = principal * Math.pow(1 + rate, time);
+            const profit = amount - principal;
+            
+            document.getElementById('compoundValue').innerHTML = `
+                Valor Futuro: <strong>R$ ${amount.toFixed(2)}</strong><br>
+                Lucro: <strong>R$ ${profit.toFixed(2)}</strong>
+            `;
+            document.getElementById('compoundResult').style.display = 'block';
+            
+            // Gerar dados para o gráfico e tabela
+            generateCompoundChart(principal, rate, time);
+            generateCompoundTable(principal, rate, time);
+        }
+        
+        // Função para gerar gráfico de juros compostos
+        function generateCompoundChart(principal, rate, time) {
+            const ctx = document.getElementById('compoundChart').getContext('2d');
+            
+            // Destruir gráfico anterior se existir
+            if (compoundChartInstance) {
+                compoundChartInstance.destroy();
+            }
+            
+            // Gerar dados para o gráfico
+            const labels = [];
+            const data = [];
+            let currentAmount = principal;
+            
+            for (let i = 0; i <= time; i++) {
+                labels.push(`Mês ${i}`);
+                data.push(currentAmount);
+                currentAmount = principal * Math.pow(1 + rate, i+1);
+            }
+            
+            // Criar o gráfico
+            compoundChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Evolução do Investimento',
+                        data: data,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#2c3e50',
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Evolução do Valor ao Longo do Tempo',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `R$ ${context.raw.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + value.toFixed(0);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Função para gerar tabela de juros compostos
+        function generateCompoundTable(principal, rate, time) {
+            const tableBody = document.getElementById('compoundTableBody');
+            let tableHTML = '';
+            let currentAmount = principal;
+            
+            for (let i = 1; i <= time; i++) {
+                const interest = currentAmount * rate;
+                const finalAmount = currentAmount + interest;
+                
+                tableHTML += `
+                    <tr>
+                        <td>${i}</td>
+                        <td>R$ ${currentAmount.toFixed(2)}</td>
+                        <td>R$ ${interest.toFixed(2)}</td>
+                        <td>R$ ${finalAmount.toFixed(2)}</td>
+                    </tr>
+                `;
+                
+                currentAmount = finalAmount;
+            }
+            
+            tableBody.innerHTML = tableHTML;
+        }
+        
+        // Função para calcular financiamento veicular
+        function calculateCarLoan() {
+            const price = parseFloat(document.getElementById('carPrice').value);
+            const downPayment = parseFloat(document.getElementById('downPayment').value);
+            const installments = parseInt(document.getElementById('installments').value);
+            const interest = parseFloat(document.getElementById('carInterest').value) / 100;
+            
+            if (isNaN(price) || isNaN(downPayment) || isNaN(installments) || isNaN(interest)) {
+                alert("Por favor, preencha todos os campos corretamente.");
+                return;
+            }
+            
+            const financedAmount = price - downPayment;
+            const monthlyRate = interest;
+            const monthlyPayment = financedAmount * monthlyRate * Math.pow(1 + monthlyRate, installments) / (Math.pow(1 + monthlyRate, installments) - 1);
+            const totalAmount = monthlyPayment * installments;
+            const totalInterest = totalAmount - financedAmount;
+            
+            document.getElementById('carPayment').innerHTML = `
+                Parcela Mensal: <strong>R$ ${monthlyPayment.toFixed(2)}</strong><br>
+                Total Pago: <strong>R$ ${totalAmount.toFixed(2)}</strong><br>
+                Juros Total: <strong>R$ ${totalInterest.toFixed(2)}</strong>
+            `;
+            document.getElementById('carResult').style.display = 'block';
+            
+            // Gerar gráfico do financiamento
+            generateCarLoanChart(price, downPayment, monthlyPayment, installments, totalInterest);
+        }
+        
+        // Função para gerar gráfico de financiamento
+        function generateCarLoanChart(price, downPayment, monthlyPayment, installments, totalInterest) {
+            const ctx = document.getElementById('carLoanChart').getContext('2d');
+            
+            // Destruir gráfico anterior se existir
+            if (carLoanChartInstance) {
+                carLoanChartInstance.destroy();
+            }
+            
+            // Criar o gráfico de pizza
+            carLoanChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Valor do Veículo', 'Entrada', 'Juros'],
+                    datasets: [{
+                        data: [price, downPayment, totalInterest],
+                        backgroundColor: [
+                            '#3498db',
+                            '#2ecc71',
+                            '#e74c3c'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Composição do Financiamento',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: R$ ${context.raw.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Função para calcular investimento mensal
+        function calculateInvestment() {
+            const monthly = parseFloat(document.getElementById('monthlyInvestment').value);
+            const annualRate = parseFloat(document.getElementById('investmentRate').value) / 100;
+            const years = parseInt(document.getElementById('investmentTime').value);
+            
+            if (isNaN(monthly) || isNaN(annualRate) || isNaN(years)) {
+                alert("Por favor, preencha todos os campos corretamente.");
+                return;
+            }
+            
+            const monthlyRate = Math.pow(1 + annualRate, 1/12) - 1;
+            const months = years * 12;
+            const futureValue = monthly * (Math.pow(1 + monthlyRate, months) - 1) / monthlyRate * (1 + monthlyRate);
+            const totalInvested = monthly * months;
+            const profit = futureValue - totalInvested;
+            
+            document.getElementById('investmentValue').innerHTML = `
+                Valor Final: <strong>R$ ${futureValue.toFixed(2)}</strong><br>
+                Total Investido: <strong>R$ ${totalInvested.toFixed(2)}</strong><br>
+                Lucro: <strong>R$ ${profit.toFixed(2)}</strong>
+            `;
+            document.getElementById('investmentResult').style.display = 'block';
+            
+            // Gerar gráfico e tabela do investimento
+            generateInvestmentChart(monthly, monthlyRate, months, totalInvested, profit);
+            generateInvestmentTable(monthly, monthlyRate, years);
+        }
+        
+        // Função para gerar gráfico de investimento
+        function generateInvestmentChart(monthly, monthlyRate, months, totalInvested, profit) {
+            const ctx = document.getElementById('investmentChart').getContext('2d');
+            
+            // Destruir gráfico anterior se existir
+            if (investmentChartInstance) {
+                investmentChartInstance.destroy();
+            }
+            
+            // Gerar dados para o gráfico
+            const labels = [];
+            const investmentData = [];
+            const valueData = [];
+            let accumulated = 0;
+            
+            for (let i = 1; i <= months; i++) {
+                if (i % 12 === 0) {
+                    labels.push(`Ano ${i/12}`);
+                    accumulated = accumulated * (1 + monthlyRate) + monthly;
+                    valueData.push(accumulated);
+                    investmentData.push(monthly * i);
+                } else {
+                    accumulated = accumulated * (1 + monthlyRate) + monthly;
+                }
+            }
+            
+            // Criar o gráfico de barras
+            investmentChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total Investido',
+                            data: investmentData,
+                            backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                            borderColor: '#2980b9',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Valor Acumulado',
+                            data: valueData,
+                            backgroundColor: 'rgba(46, 204, 113, 0.7)',
+                            borderColor: '#27ae60',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Evolução do Investimento Anual',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: R$ ${context.raw.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R$ ' + value.toFixed(0);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Função para gerar tabela de investimento
+        function generateInvestmentTable(monthly, monthlyRate, years) {
+            const tableBody = document.getElementById('investmentTableBody');
+            let tableHTML = '';
+            let totalInvested = 0;
+            let totalValue = 0;
+            
+            for (let year = 1; year <= years; year++) {
+                const monthsInYear = year * 12;
+                let yearInvested = 0;
+                let yearValue = 0;
+                
+                for (let month = 1; month <= monthsInYear; month++) {
+                    yearInvested += monthly;
+                    if (month === 1) {
+                        yearValue = monthly;
+                    } else {
+                        yearValue = yearValue * (1 + monthlyRate) + monthly;
+                    }
+                }
+                
+                totalInvested = yearInvested;
+                totalValue = yearValue;
+                const profit = totalValue - totalInvested;
+                
+                tableHTML += `
+                    <tr>
+                        <td>${year}</td>
+                        <td>R$ ${totalInvested.toFixed(2)}</td>
+                        <td>R$ ${profit.toFixed(2)}</td>
+                        <td>R$ ${totalValue.toFixed(2)}</td>
+                    </tr>
+                `;
+            }
+            
+            tableBody.innerHTML = tableHTML;
+        }
+        
+        // Função para mostrar mensagem de agradecimento por doação
+        function showDonationMessage(amount) {
+            const message = document.getElementById('thankYouMessage');
+            if (amount === 'outro') {
+                alert("Obrigado por considerar uma doação! Entre em contato conosco para doar outro valor.");
+                return;
+            }
+            
+            message.querySelector('h3').textContent = `Obrigado pela sua doação de R$ ${amount}!`;
+            message.style.display = 'block';
+            
+            // Rolagem suave até a mensagem de agradecimento
+            message.scrollIntoView({ behavior: 'smooth' });
+            
+            // Esconder a mensagem após 10 segundos
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 10000);
+        }
+        
+        // Inicializar tooltips para os gráficos
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adicionar exemplo de dados iniciais para demonstração
+            document.getElementById('principal').value = 1000;
+            document.getElementById('rate').value = 1.5;
+            document.getElementById('time').value = 12;
+            
+            document.getElementById('carPrice').value = 40000;
+            document.getElementById('downPayment').value = 10000;
+            document.getElementById('installments').value = 48;
+            document.getElementById('carInterest').value = 1.2;
+            
+            document.getElementById('monthlyInvestment').value = 300;
+            document.getElementById('investmentRate').value = 10;
+            document.getElementById('investmentTime').value = 20;
+            
+            // Calcular automaticamente para mostrar os gráficos
+            calculateCompoundInterest();
+            calculateCarLoan();
+            calculateInvestment();
+        });
+    </script>
+</body>
+</html>
